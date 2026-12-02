@@ -1,0 +1,11 @@
+# Downloaded data and generated files stay local.
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep
+splits/
+models/*.joblib
+preprocess_report.csv
+__pycache__/
+.venv/
+.DS_Store

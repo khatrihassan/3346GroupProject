@@ -1,10 +1,14 @@
 import pandas as pd
 import numpy as np
 import os
+from pathlib import Path
 from sklearn.model_selection import StratifiedGroupKFold
 
 labels = pd.read_csv("data/ISIC_2024_Training_Supplement.csv", usecols=["isic_id", "iddx_1", "lesion_id"])
-meta = pd.read_csv("data/metadata.csv")
+metadata_path = Path("data/metadata.csv")
+if not metadata_path.exists():
+    metadata_path = Path("data/ISIC_2024_Training_Input/metadata.csv")
+meta = pd.read_csv(metadata_path)
 
 #joining the two files so that all the metadata is on one dataframe
 df = meta.merge(labels, on="isic_id", how="left", validate="one_to_one")
@@ -15,7 +19,7 @@ print(df["patient_id"].nunique(), "patients")
 
 #removes cases labelled Indeterminate to reduce noise
 df = df[df["iddx_1"].isin(["Benign", "Malignant"])].copy()
-df["label"] = (df["iddx_1"] == "Malignant").astype(int) 
+df["label"] = (df["iddx_1"] == "Malignant").astype(int)
 print(df["label"].sum(), "malignant of", len(df))
 
 #instead of traditional train/validation/test split, do stratification so that each fold has roughly the same amount of malignant scans
@@ -42,7 +46,7 @@ for name, part in [("train", train), ("val", val), ("test", test)]:
           part["patient_id"].nunique(), "patients,",
           part.loc[part["label"] == 1, "patient_id"].nunique(), "patients with a malignant image")
 
-#keeping records of the exact splits within the files 
+#keeping records of the exact splits within the files
 os.makedirs("splits", exist_ok=True)
 for name, part in [("train", train), ("val", val), ("test", test)]:
     part.to_csv(f"splits/{name}.csv", index=False)
