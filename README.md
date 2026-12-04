@@ -31,11 +31,11 @@ To run it locally:
 
 ## 4. Testing and Evaluation - Annas
 
-- [ ] Evaluate both models on the same test set
-- [ ] Calculate accuracy, balanced accuracy and sensitivity
-- [ ] Create confusion matrices and compare model performance
-- [ ] Repeat testing with a 20% reduction in image brightness
-- [ ] Review incorrectly classified images and model limitations
+- [ ] Evaluate both models on the same test set (baseline ready; CNN pending)
+- [x] Calculate baseline accuracy, balanced accuracy and sensitivity
+- [ ] Create confusion matrices and compare model performance (baseline matrices ready; CNN pending)
+- [x] Repeat baseline testing with a 20% reduction in image brightness
+- [x] Review baseline mistakes and model limitations
 
 ## 5. Final Notebook
 
@@ -70,10 +70,12 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python src/main.py
 python src/baseline.py
+python src/evaluate.py
 ```
 
 This creates the splits, trains the baseline, and saves the model in `models/`
-and validation results in `results/`.
+and validation results in `results/`. Test metrics, confusion matrices, and mistake
+examples are saved in `results/evaluation/`. CNN evaluation is pending.
 
 ## Target Dates
 

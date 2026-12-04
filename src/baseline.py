@@ -17,13 +17,13 @@ MAX_BENIGN = 5000
 SEED = 42
 
 
-def load_images(frame):
+def load_images(frame, image_size=IMAGE_SIZE):
     """Resize, scale pixels to [0, 1], and flatten each RGB image."""
-    pixels = np.empty((len(frame), IMAGE_SIZE * IMAGE_SIZE * 3), dtype=np.float32)
+    pixels = np.empty((len(frame), image_size * image_size * 3), dtype=np.float32)
     for i, isic_id in enumerate(frame["isic_id"]):
         with Image.open(IMAGE_DIR / f"{isic_id}.jpg") as image:
             image = ImageOps.pad(
-                image.convert("RGB"), (IMAGE_SIZE, IMAGE_SIZE),
+                image.convert("RGB"), (image_size, image_size),
                 method=Image.Resampling.BICUBIC, color=(0, 0, 0),
             )
             pixels[i] = np.asarray(image, dtype=np.float32).ravel() / 255.0
