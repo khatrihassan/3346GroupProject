@@ -1,0 +1,51 @@
+{
+  "validation_auc": 0.8418294761954042,
+  "chosen_threshold": {
+    "threshold": 0.4115986078977585,
+    "accuracy": 0.7308420653957833,
+    "balanced_accuracy": 0.7791698211863899,
+    "sensitivity": 0.8275862068965517,
+    "confusion_matrix": [
+      [
+        46264,
+        17046
+      ],
+      [
+        10,
+        48
+      ]
+    ]
+  },
+  "threshold_0.5_for_reference": {
+    "threshold": 0.5,
+    "accuracy": 0.8160901401338215,
+    "balanced_accuracy": 0.7615433635259451,
+    "sensitivity": 0.7068965517241379,
+    "confusion_matrix": [
+      [
+        51673,
+        11637
+      ],
+      [
+        17,
+        41
+      ]
+    ]
+  },
+  "confusion_matrix_order": "rows=true, columns=predicted; classes=[benign, malignant]",
+  "threshold_rule": "maximize validation balanced accuracy; ties use the lower threshold",
+  "best_epoch": 5,
+  "epochs_run": 10,
+  "train_images": 5253,
+  "train_benign": 5000,
+  "train_malignant": 253,
+  "validation_images": 63368,
+  "validation_malignant": 58,
+  "image_size": 64,
+  "pos_weight": 19.762845993041992,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "random_seed": 42,
+  "device": "cpu"
+}
