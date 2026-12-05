@@ -25,7 +25,7 @@ To run it locally:
 
 - [x] Implement a CNN with two convolutional layers using PyTorch
 - [x] Handle class imbalance (weighted loss plus flip/rotation augmentation)
-- [ ] Train the model and track training and validation loss (code ready; full-data run pending)
+- [x] Train the model and track training and validation loss
 - [x] Choose a classification threshold using validation data
 - [x] Save the trained model
 
