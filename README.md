@@ -29,6 +29,35 @@ To run it locally:
 - [x] Choose a classification threshold using validation data
 - [x] Save the trained model
 
+### CNN Results (validation set)
+
+Run: `python src/cnn.py` (CPU, seed 42). Full numbers are in `results/cnn_metrics.json`
+and the loss/AUC plot is `results/cnn_loss_curve.png` (not in git; regenerate with the command above).
+
+| Metric | Value |
+|---|---|
+| Validation images | 63,368 (58 malignant) |
+| Training images | 5,253 (5,000 benign + all 253 malignant, same sample as the baseline) |
+| Validation ROC AUC | 0.842 |
+| Chosen threshold | 0.41 (maximizes validation balanced accuracy) |
+| Sensitivity (malignant caught) | 82.8% (48 of 58) |
+| Balanced accuracy | 77.9% |
+| Accuracy | 73.1% |
+| Confusion matrix (rows true, cols predicted) | benign: 46,264 / 17,046; malignant: 10 / 48 |
+| Best epoch | 5 of 10 (early stopping, patience 5) |
+
+Notes for the report:
+- **False alarms:** the model flags about 27% of benign lesions (17,046 of 63,310) as malignant.
+  This is the trade-off for catching about 83% of malignant lesions; the output is a screening
+  score, not a diagnosis.
+- **Validation loss is below training loss** because malignant errors are weighted about 20x.
+  Training data is about 5% malignant but validation is only 0.09%, so the weighted errors make
+  up a much larger share of the training loss. This is expected, not a bug.
+- **Small malignant count:** with only 58 malignant validation images, each one moves
+  sensitivity by about 1.7 percentage points, so treat these numbers as approximate.
+- These are **validation** results. The final baseline vs CNN comparison, including the 20%
+  darker test, should be run once on the test set (Section 4).
+
 ## 4. Testing and Evaluation - Annas
 
 - [ ] Evaluate both models on the same test set (baseline ready; CNN pending)
