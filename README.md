@@ -2,11 +2,11 @@
 
 ## 1. Dataset and Preprocessing - Katya
 
-- [ ] Download the ISIC 2024 dataset and check image labels
-- [ ] Check the number of benign and malignant images
-- [ ] Create a 60/16/20 patient-separated train, validation and test split
-- [ ] Use all malignant training images and up to 5,000 benign training images
-- [ ] Resize and normalize images
+- [x] Download the ISIC 2024 dataset and check image labels
+- [x] Check the number of benign and malignant images
+- [x] Create a patient-separated train, validation and test split
+- [x] Use all malignant training images and up to 5,000 benign training images
+- [x] Resize and normalize images
 
 The preprocessing code is in the repo, but the data is too large to upload.
 To run it locally:
@@ -56,23 +56,22 @@ Notes for the report:
   up a much larger share of the training loss. This is expected, not a bug.
 - **Small malignant count:** with only 58 malignant validation images, each one moves
   sensitivity by about 1.7 percentage points, so treat these numbers as approximate.
-- These are **validation** results. The final baseline vs CNN comparison, including the 20%
-  darker test, should be run once on the test set (Section 4).
+- These are **validation** results. The final test comparison is in `results/evaluation/`.
 
 ## 4. Testing and Evaluation - Annas
 
-- [ ] Evaluate both models on the same test set (baseline ready; CNN pending)
-- [x] Calculate baseline accuracy, balanced accuracy and sensitivity
-- [ ] Create confusion matrices and compare model performance (baseline matrices ready; CNN pending)
-- [x] Repeat baseline testing with a 20% reduction in image brightness
-- [x] Review baseline mistakes and model limitations
+- [x] Evaluate both models on the same test set
+- [x] Calculate accuracy, balanced accuracy and sensitivity
+- [x] Create confusion matrices and compare model performance
+- [x] Repeat testing with a 20% reduction in image brightness
+- [x] Review incorrectly classified images and model limitations
 
 ## 5. Final Notebook
 
 - [ ] Put the models and results into a Jupyter notebook
 - [ ] Allow an image to be passed into the trained model
 - [ ] Display the prediction and model score with a medical disclaimer
-- [ ] Create README.md and requirements.txt
+- [x] Create README.md and requirements.txt
 - [ ] Make sure everything runs without errors
 
 ## 6. Final Report - Hassan
@@ -100,16 +99,13 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python src/main.py
 python src/baseline.py
-python src/evaluate.py
 python src/cnn.py
+python src/evaluate.py
 ```
 
-This creates the splits, trains the baseline, and saves the model in `models/`
-and validation results in `results/`. Test metrics, confusion matrices, and mistake
-examples are saved in `results/evaluation/`. `src/cnn.py` trains the CNN on the
-same training sample as the baseline, picks its threshold on validation data, and
-saves `models/cnn.pt` plus the loss curve, history, metrics and validation
-predictions in `results/`. CNN test evaluation is pending.
+Models are saved in `models/` and results in `results/`. Evaluation compares both
+models on the same test images at normal and 20% lower brightness. Metrics,
+confusion matrices, and mistake examples are in `results/evaluation/`.
 
 ## Target Dates
 

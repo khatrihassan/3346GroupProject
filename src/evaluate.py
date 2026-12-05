@@ -1,4 +1,4 @@
-"""Evaluate the saved baseline on original and 20% darker test images."""
+"""Compare the saved baseline and CNN on original and 20% darker test images."""
 
 import os
 from pathlib import Path
@@ -15,6 +15,7 @@ from PIL import Image
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, recall_score
 
 from baseline import IMAGE_DIR, load_images
+import cnn
 
 
 OUT_DIR = Path("results/evaluation")
@@ -51,7 +52,7 @@ def score_predictions(labels, predictions):
     }
 
 
-def save_confusion_matrices(metrics):
+def save_confusion_matrices(metrics, name):
     fig, axes = plt.subplots(1, 2, figsize=(9, 4), constrained_layout=True)
     largest = metrics[["true_negative", "false_positive", "false_negative", "true_positive"]].to_numpy().max()
     for ax, (_, row) in zip(axes, metrics.iterrows()):
@@ -63,12 +64,12 @@ def save_confusion_matrices(metrics):
                     color="white" if count > largest / 2 else "black")
         ax.set(xticks=[0, 1], yticks=[0, 1],
                xticklabels=["Benign", "Malignant"], yticklabels=["Benign", "Malignant"],
-               xlabel="Predicted label", ylabel="True label", title=row.condition)
-    fig.savefig(OUT_DIR / "baseline_confusion_matrices.png", dpi=150)
+               xlabel="Predicted label", ylabel="True label", title=f"{name}: {row.condition}")
+    fig.savefig(OUT_DIR / f"{name}_confusion_matrices.png", dpi=150)
     plt.close(fig)
 
 
-def save_error_examples(predictions, condition, brightness):
+def save_error_examples(predictions, condition, brightness, name):
     """Show up to four false negatives and four false positives, in split order."""
     fig, axes = plt.subplots(2, 4, figsize=(12, 6), constrained_layout=True)
     for row, true_label in enumerate([1, 0]):
@@ -82,14 +83,16 @@ def save_error_examples(predictions, condition, brightness):
             ax.imshow(pixels * brightness)
             error_type = "False negative" if true_label == 1 else "False positive"
             ax.set_title(f"{error_type}: {example.isic_id}\nP(malignant)={example.malignant_probability:.3f}", fontsize=9)
-    fig.suptitle(f"Baseline mistakes — {condition} (first four of each type)")
-    fig.savefig(OUT_DIR / f"baseline_errors_{condition}.png", dpi=150)
+    fig.suptitle(f"{name} mistakes — {condition} (first four of each type)")
+    fig.savefig(OUT_DIR / f"{name}_errors_{condition}.png", dpi=150)
     plt.close(fig)
 
 
 def main():
     if not Path("models/baseline.joblib").exists():
         raise SystemExit("Train the baseline first: python src/baseline.py")
+    if not cnn.MODEL_PATH.exists():
+        raise SystemExit("Train the CNN first: python src/cnn.py")
     if not all(Path(f"splits/{name}.csv").exists() for name in ["train", "val", "test"]):
         raise SystemExit("Missing splits. Restore the splits used to train the model.")
     test = read_test_split()
@@ -98,64 +101,74 @@ def main():
     threshold = saved["threshold"]
     if list(model.classes_) != [0, 1] or not 0 <= threshold <= 1:
         raise ValueError("Expected benign=0, malignant=1 and a threshold in [0, 1]")
+    cnn_bundle = cnn.load_cnn()
+    thresholds = {"baseline": threshold, "cnn": cnn_bundle["threshold"]}
 
     print(f"Testing {len(test)} images ({int(test.label.sum())} malignant).", flush=True)
-    probabilities = {"original": [], "darker_20_percent": []}
+    probabilities = {(name, condition): [] for name in thresholds
+                     for condition in ["original", "darker_20_percent"]}
     for start in range(0, len(test), BATCH_SIZE):
         pixels = load_images(test.iloc[start:start + BATCH_SIZE], saved["image_size"])
-        # Multiply RGB pixels in [0, 1] by 0.8, retaining exactly the same test IDs.
-        probabilities["original"].append(model.predict_proba(pixels)[:, 1])
-        probabilities["darker_20_percent"].append(model.predict_proba(pixels * 0.8)[:, 1])
+        cnn_pixels = cnn.load_images(test.iloc[start:start + BATCH_SIZE], cnn_bundle["image_size"])
+        for condition, brightness in [("original", 1.0), ("darker_20_percent", 0.8)]:
+            probabilities["baseline", condition].append(model.predict_proba(pixels * brightness)[:, 1])
+            cnn_prob, _ = cnn.predict_pixels(cnn_bundle["model"], cnn_pixels,
+                cnn_bundle["mean"], cnn_bundle["std"], "cpu", brightness)
+            probabilities["cnn", condition].append(cnn_prob)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     scores, errors = [], []
-    for condition, batches in probabilities.items():
+    for (name, condition), batches in probabilities.items():
+        threshold = thresholds[name]
         output = test[["isic_id", "patient_id", "label"]].copy()
         output["malignant_probability"] = np.concatenate(batches)
         if not np.isfinite(output.malignant_probability).all() or not output.malignant_probability.between(0, 1).all():
             raise ValueError("Model produced invalid probabilities")
         output["prediction"] = (output.malignant_probability >= threshold).astype(int)
         output["condition"] = condition
-        output.to_csv(OUT_DIR / f"baseline_predictions_{condition}.csv", index=False)
-        scores.append({"model": "baseline", "condition": condition, "threshold": threshold,
+        output["model"] = name
+        output.to_csv(OUT_DIR / f"{name}_predictions_{condition}.csv", index=False)
+        scores.append({"model": name, "condition": condition, "threshold": threshold,
                        "test_images": len(test), **score_predictions(output.label, output.prediction)})
         errors.append(output[output.label != output.prediction])
-        save_error_examples(output, condition, 1.0 if condition == "original" else 0.8)
+        save_error_examples(output, condition, 1.0 if condition == "original" else 0.8, name)
 
     metrics = pd.DataFrame(scores)
     metrics.to_csv(OUT_DIR / "test_metrics.csv", index=False)
-    pd.concat(errors).to_csv(OUT_DIR / "baseline_misclassified.csv", index=False)
-    save_confusion_matrices(metrics)
+    errors = pd.concat(errors)
+    for name in thresholds:
+        errors[errors.model == name].to_csv(OUT_DIR / f"{name}_misclassified.csv", index=False)
+        save_confusion_matrices(metrics[metrics.model == name], name)
 
-    original, darker = scores
     lines = [
-        "BASELINE TEST EVALUATION",
+        "BASELINE VS CNN TEST EVALUATION",
         f"Same {len(test)} test images in both conditions; {int(test.label.sum())} malignant.",
-        f"Saved threshold: {threshold}. No training or threshold selection on the test set.",
+        f"Saved thresholds: {thresholds}. No training or threshold selection on the test set.",
     ]
     for row in scores:
-        lines.append(f"{row['condition']}: accuracy={row['accuracy']:.2%}, "
+        lines.append(f"{row['model']} {row['condition']}: accuracy={row['accuracy']:.2%}, "
                      f"balanced accuracy={row['balanced_accuracy']:.2%}, sensitivity={row['sensitivity']:.2%}; "
                      f"false negatives={row['false_negative']}, false positives={row['false_positive']}.")
-    lines.extend([
-        "Brightness change (darker minus original, percentage points): " + ", ".join(
+    for name in thresholds:
+        original, darker = [row for row in scores if row["model"] == name]
+        lines.append(f"{name} brightness change (darker minus original, percentage points): " + ", ".join(
             f"{key}={(darker[key] - original[key]) * 100:+.2f}"
-            for key in ["accuracy", "balanced_accuracy", "sensitivity"]),
+            for key in ["accuracy", "balanced_accuracy", "sensitivity"]))
+    lines.extend([
         "",
         "ERROR REVIEW AND LIMITATIONS",
-        "See baseline_misclassified.csv for every error, and baseline_errors_*.png for examples.",
+        "See *_misclassified.csv for every error, and *_errors_*.png for examples.",
         "Examples are the first four false negatives and false positives, not a representative sample.",
-        "Flattened 32x32 pixels discard fine detail and spatial structure; similar-looking lesions can be confused.",
+        "The baseline discards fine detail at 32x32; the CNN uses 64x64 and may still confuse similar-looking lesions.",
         "The test set is heavily imbalanced, so accuracy alone can hide missed malignant cases.",
         "Brightness scaling is one artificial robustness check, not evidence of real-world reliability.",
         "Scores use the fixed saved threshold; do not choose a new threshold using these test results.",
         "This school project is not suitable for clinical diagnosis.",
-        "CNN comparison is pending Nathan's model. Use these same test IDs and both brightness conditions.",
+        "The CNN threshold was chosen on validation data; the baseline uses 0.5. These are their saved operating points.",
     ])
     (OUT_DIR / "evaluation_summary.txt").write_text("\n".join(lines) + "\n")
     print(metrics.to_string(index=False))
     print(f"Saved metrics, predictions, figures and summary to {OUT_DIR}/")
-    print("CNN comparison pending; only the baseline has been evaluated.")
 
 
 if __name__ == "__main__":
