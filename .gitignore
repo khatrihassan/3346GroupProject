@@ -3,9 +3,14 @@ data/*
 !data/.gitkeep
 results/*
 !results/.gitkeep
+# Small CNN outputs shared with the group (regenerate with python src/cnn.py)
+!results/cnn_metrics.json
+!results/cnn_history.csv
+!results/cnn_loss_curve.png
 splits/
 models/*.joblib
 models/*.pt
+!models/cnn.pt
 preprocess_report.csv
 __pycache__/
 .venv/

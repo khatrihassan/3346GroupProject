@@ -32,7 +32,8 @@ To run it locally:
 ### CNN Results (validation set)
 
 Run: `python src/cnn.py` (CPU, seed 42). Full numbers are in `results/cnn_metrics.json`
-and the loss/AUC plot is `results/cnn_loss_curve.png` (not in git; regenerate with the command above).
+and the loss/AUC plot is `results/cnn_loss_curve.png`. The trained model is `models/cnn.pt`;
+load it with `load_cnn()` from `src/cnn.py` (no retraining needed).
 
 | Metric | Value |
 |---|---|
