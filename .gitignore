@@ -5,6 +5,7 @@ results/*
 !results/.gitkeep
 splits/
 models/*.joblib
+models/*.pt
 preprocess_report.csv
 __pycache__/
 .venv/

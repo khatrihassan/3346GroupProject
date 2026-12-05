@@ -23,11 +23,11 @@ To run it locally:
 
 ## 3. CNN Model - Nathan
 
-- [ ] Implement a CNN with two convolutional layers using PyTorch
-- [ ] Handle class imbalance
-- [ ] Train the model and track training and validation loss
-- [ ] Choose a classification threshold using validation data
-- [ ] Save the trained model
+- [x] Implement a CNN with two convolutional layers using PyTorch
+- [x] Handle class imbalance (weighted loss plus flip/rotation augmentation)
+- [ ] Train the model and track training and validation loss (code ready; full-data run pending)
+- [x] Choose a classification threshold using validation data
+- [x] Save the trained model
 
 ## 4. Testing and Evaluation - Annas
 
@@ -71,11 +71,15 @@ python -m pip install -r requirements.txt
 python src/main.py
 python src/baseline.py
 python src/evaluate.py
+python src/cnn.py
 ```
 
 This creates the splits, trains the baseline, and saves the model in `models/`
 and validation results in `results/`. Test metrics, confusion matrices, and mistake
-examples are saved in `results/evaluation/`. CNN evaluation is pending.
+examples are saved in `results/evaluation/`. `src/cnn.py` trains the CNN on the
+same training sample as the baseline, picks its threshold on validation data, and
+saves `models/cnn.pt` plus the loss curve, history, metrics and validation
+predictions in `results/`. CNN test evaluation is pending.
 
 ## Target Dates
 
