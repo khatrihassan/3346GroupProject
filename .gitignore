@@ -3,11 +3,15 @@ data/*
 !data/.gitkeep
 results/*
 !results/.gitkeep
-# Small CNN outputs shared with the group (regenerate with python src/cnn.py)
-!results/cnn_metrics.json
-!results/cnn_history.csv
-!results/cnn_loss_curve.png
-splits/
+# Share notebook inputs and model results, while keeping caches local.
+!results/*.json
+!results/*.csv
+!results/*.png
+!results/evaluation/
+splits/*
+!splits/train.csv
+!splits/val.csv
+!splits/test.csv
 models/*.joblib
 !models/baseline.joblib
 models/*.pt

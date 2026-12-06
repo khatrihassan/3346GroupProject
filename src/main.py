@@ -49,4 +49,4 @@ for name, part in [("train", train), ("val", val), ("test", test)]:
 #keeping records of the exact splits within the files
 os.makedirs("splits", exist_ok=True)
 for name, part in [("train", train), ("val", val), ("test", test)]:
-    part.to_csv(f"splits/{name}.csv", index=False)
+    part[["isic_id", "patient_id", "label"]].to_csv(f"splits/{name}.csv", index=False)
