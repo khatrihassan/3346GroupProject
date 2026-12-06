@@ -9,6 +9,7 @@ results/*
 !results/cnn_loss_curve.png
 splits/
 models/*.joblib
+!models/baseline.joblib
 models/*.pt
 !models/cnn.pt
 preprocess_report.csv
