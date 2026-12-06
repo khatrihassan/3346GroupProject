@@ -1,0 +1,27 @@
+BASELINE VS CNN ERROR REVIEW
+
+On the same 69,747 test images (82 malignant), the baseline detects 52/82
+malignant cases and the CNN detects 71/82. CNN balanced accuracy is 79.86%,
+versus 76.60% for the baseline. However, the CNN flags 18,715 benign images as
+malignant versus 7,115 for the baseline. Its higher sensitivity comes with more
+false alarms. The models use their saved thresholds: baseline 0.5, CNN 0.4116.
+
+At 80% brightness the CNN detects 65/82 malignant cases and the baseline 50/82.
+Both models gain overall accuracy because false positives decrease, but their
+balanced accuracy and sensitivity decrease. Accuracy alone hides this trade-off.
+
+Reviewed the original and darker mistake example figures for both models.
+CNN false negatives include faint/low-contrast lesions (ISIC_2235682 and
+ISIC_2346081), as well as the visibly red ISIC_3498683. False positives include
+images with prominent hair (ISIC_0076220) and different colors and textures.
+ISIC_0429895 appears among the CNN's darker-image misses. Some mistakes are far
+from the chosen threshold: ISIC_2235682 has an original CNN score near 0.048.
+These observations describe a few examples; they do not prove why errors occur.
+
+Limitations: only 82 malignant test cases, heavily imbalanced classes, reduced
+image detail at 32x32/64x64, and one artificial brightness transformation.
+The first four mistakes of each type are not a representative sample. The
+baseline and CNN have different preprocessing and saved operating thresholds;
+results compare these complete pipelines, not architecture alone. No models or
+thresholds were selected or changed using test results. This school project
+is not suitable for clinical diagnosis.

@@ -1,0 +1,19 @@
+BASELINE VS CNN TEST EVALUATION
+Same 69747 test images in both conditions; 82 malignant.
+Saved thresholds: {'baseline': 0.5, 'cnn': 0.4115986078977585}. No training or threshold selection on the test set.
+baseline original: accuracy=89.76%, balanced accuracy=76.60%, sensitivity=63.41%; false negatives=30, false positives=7115.
+baseline darker_20_percent: accuracy=91.52%, balanced accuracy=76.27%, sensitivity=60.98%; false negatives=32, false positives=5883.
+cnn original: accuracy=73.15%, balanced accuracy=79.86%, sensitivity=86.59%; false negatives=11, false positives=18715.
+cnn darker_20_percent: accuracy=78.52%, balanced accuracy=78.90%, sensitivity=79.27%; false negatives=17, false positives=14962.
+baseline brightness change (darker minus original, percentage points): accuracy=+1.76, balanced_accuracy=-0.34, sensitivity=-2.44
+cnn brightness change (darker minus original, percentage points): accuracy=+5.37, balanced_accuracy=-0.96, sensitivity=-7.32
+
+ERROR REVIEW AND LIMITATIONS
+See *_misclassified.csv for every error, and *_errors_*.png for examples.
+Examples are the first four false negatives and false positives, not a representative sample.
+The baseline discards fine detail at 32x32; the CNN uses 64x64 and may still confuse similar-looking lesions.
+The test set is heavily imbalanced, so accuracy alone can hide missed malignant cases.
+Brightness scaling is one artificial robustness check, not evidence of real-world reliability.
+Scores use the fixed saved threshold; do not choose a new threshold using these test results.
+This school project is not suitable for clinical diagnosis.
+The CNN threshold was chosen on validation data; the baseline uses 0.5. These are their saved operating points.

@@ -1,0 +1,25 @@
+{
+  "accuracy": 0.8885872995833859,
+  "balanced_accuracy": 0.7289228154837445,
+  "sensitivity": 0.5689655172413793,
+  "confusion_matrix": [
+    [
+      56275,
+      7035
+    ],
+    [
+      25,
+      33
+    ]
+  ],
+  "confusion_matrix_order": "rows=true, columns=predicted; classes=[benign, malignant]",
+  "train_images": 5253,
+  "train_benign": 5000,
+  "train_malignant": 253,
+  "validation_images": 63368,
+  "image_size": 32,
+  "threshold": 0.5,
+  "random_seed": 42,
+  "iterations": 267,
+  "converged": true
+}
