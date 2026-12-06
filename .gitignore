@@ -16,6 +16,7 @@ models/*.joblib
 !models/baseline.joblib
 models/*.pt
 !models/cnn.pt
+!models/baseline.joblib
 preprocess_report.csv
 __pycache__/
 .venv/
